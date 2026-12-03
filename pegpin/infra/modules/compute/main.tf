@@ -29,7 +29,7 @@ resource "oci_core_instance" "this" {
 
   metadata = {
     ssh_authorized_keys = var.ssh_public_key
-    user_data           = base64encode(<<-CLOUDINIT
+    user_data = base64encode(<<-CLOUDINIT
     #cloud-config
     runcmd:
       - dnf install -y nginx iptables-services
