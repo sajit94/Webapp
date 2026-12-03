@@ -64,6 +64,40 @@ jobs:
             printf '%s=%s\n' "$name" "$value" >> "$GITHUB_ENV"
           done
           printf 'TF_VAR_fingerprint=%s\n' "$expected_fingerprint" >> "$GITHUB_ENV"
+      - name: Probe OCI authentication with CLI
+        run: |
+          python3 -m venv "$RUNNER_TEMP/oci-cli-venv"
+          "$RUNNER_TEMP/oci-cli-venv/bin/python" -m pip install --quiet --disable-pip-version-check oci-cli
+          cat > "$RUNNER_TEMP/oci-cli-config" <<EOF
+          [DEFAULT]
+          user=$TF_VAR_user_ocid
+          fingerprint=$TF_VAR_fingerprint
+          tenancy=$TF_VAR_tenancy_ocid
+          region=us-sanjose-1
+          key_file=$TF_VAR_private_key_path
+          EOF
+          chmod 600 "$RUNNER_TEMP/oci-cli-config"
+          availability_domain_count="$("$RUNNER_TEMP/oci-cli-venv/bin/oci" iam availability-domain list \
+            --compartment-id "$TF_VAR_tenancy_ocid" \
+            --config-file "$RUNNER_TEMP/oci-cli-config" \
+            --query 'length(data)' --raw-output)"
+          if [ "$availability_domain_count" -lt 1 ]; then
+            echo "::error::OCI CLI returned no availability domains."
+            exit 1
+          fi
+          image_count="$("$RUNNER_TEMP/oci-cli-venv/bin/oci" compute image list \
+            --compartment-id "$TF_VAR_compartment_ocid" \
+            --operating-system "Oracle Linux" \
+            --operating-system-version "9" \
+            --shape "VM.Standard.E2.1.Micro" \
+            --all \
+            --config-file "$RUNNER_TEMP/oci-cli-config" \
+            --query 'length(data)' --raw-output)"
+          if [ "$image_count" -lt 1 ]; then
+            echo "::error::OCI CLI returned no matching Oracle Linux 9 images."
+            exit 1
+          fi
+          echo "OCI CLI authenticated successfully: $availability_domain_count availability domain(s), $image_count matching image(s)."
       - uses: hashicorp/setup-terraform@v3
         with:
           terraform_version: 1.14.7
