@@ -1,0 +1,8 @@
+*.pem
+*.tfvars
+*.tfstate
+*.tfstate.*
+.terraform/
+.terraform.lock.hcl
+.env
+oci_key.pem
