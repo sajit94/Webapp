@@ -23,6 +23,8 @@ Before the first run, create a private Object Storage bucket named `pegpin-terra
 
 The workflow uses these credentials only for state access. The plan job previews changes; on pushes to `main`, the apply job creates and applies a fresh saved plan against the same remote state.
 
+The active workflow lives in the repository-root `.github/workflows/pegpin-infra.yml`, as required by GitHub Actions. The nested `.github/workflows/infra.yml` is retained with the project files but is not discovered by GitHub.
+
 ## CI secrets
 
 - `OCI_TENANCY_OCID`
