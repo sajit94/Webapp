@@ -1,5 +1,6 @@
 name: OCI Infrastructure
 
+# Update OCI_KEY_FILE and OCI_FINGERPRINT together when rotating API keys.
 on:
   pull_request:
     paths:
