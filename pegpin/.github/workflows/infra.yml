@@ -59,7 +59,7 @@ jobs:
       - uses: hashicorp/setup-terraform@v3
         with:
           terraform_version: 1.14.7
-      - run: terraform init -input=false
+      - run: terraform init -upgrade -input=false
       - run: terraform fmt -check -recursive
       - run: terraform validate
       - run: terraform plan -input=false
@@ -108,6 +108,6 @@ jobs:
       - uses: hashicorp/setup-terraform@v3
         with:
           terraform_version: 1.14.7
-      - run: terraform init -input=false
+      - run: terraform init -upgrade -input=false
       - run: terraform plan -input=false -out=tfplan
       - run: terraform apply -input=false tfplan
