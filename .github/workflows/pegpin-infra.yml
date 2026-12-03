@@ -45,8 +45,17 @@ jobs:
           test -n "$AWS_SECRET_ACCESS_KEY" || { echo "::error::Set the OCI_S3_SECRET_KEY secret."; exit 1; }
       - name: Write OCI private key
         run: |
-          printf '%s' "$OCI_KEY_FILE" > oci_key.pem
+          printf '%s' "$OCI_KEY_FILE" | tr -d '\r' > oci_key.pem
           chmod 600 oci_key.pem
+      - name: Validate OCI authentication key
+        run: |
+          test -n "$TF_VAR_tenancy_ocid" || { echo "::error::Set the OCI_TENANCY_OCID secret."; exit 1; }
+          test -n "$TF_VAR_user_ocid" || { echo "::error::Set the OCI_USER_OCID secret."; exit 1; }
+          test -n "$TF_VAR_fingerprint" || { echo "::error::Set the OCI_FINGERPRINT secret."; exit 1; }
+          openssl rsa -in oci_key.pem -check -noout >/dev/null 2>&1 || { echo "::error::OCI_KEY_FILE is not a valid unencrypted RSA private key."; exit 1; }
+          actual_fingerprint="$(openssl rsa -pubout -outform DER -in oci_key.pem 2>/dev/null | openssl md5 -c | sed 's/^.*= //; s/ //g' | tr '[:upper:]' '[:lower:]')"
+          expected_fingerprint="$(printf '%s' "$TF_VAR_fingerprint" | tr -d '[:space:]' | tr '[:upper:]' '[:lower:]')"
+          test "$actual_fingerprint" = "$expected_fingerprint" || { echo "::error::OCI_FINGERPRINT does not match OCI_KEY_FILE. Update the GitHub secrets using the matching API signing key."; exit 1; }
       - uses: hashicorp/setup-terraform@v3
         with:
           terraform_version: 1.14.7
@@ -85,8 +94,17 @@ jobs:
           test -n "$AWS_SECRET_ACCESS_KEY" || { echo "::error::Set the OCI_S3_SECRET_KEY secret."; exit 1; }
       - name: Write OCI private key
         run: |
-          printf '%s' "$OCI_KEY_FILE" > oci_key.pem
+          printf '%s' "$OCI_KEY_FILE" | tr -d '\r' > oci_key.pem
           chmod 600 oci_key.pem
+      - name: Validate OCI authentication key
+        run: |
+          test -n "$TF_VAR_tenancy_ocid" || { echo "::error::Set the OCI_TENANCY_OCID secret."; exit 1; }
+          test -n "$TF_VAR_user_ocid" || { echo "::error::Set the OCI_USER_OCID secret."; exit 1; }
+          test -n "$TF_VAR_fingerprint" || { echo "::error::Set the OCI_FINGERPRINT secret."; exit 1; }
+          openssl rsa -in oci_key.pem -check -noout >/dev/null 2>&1 || { echo "::error::OCI_KEY_FILE is not a valid unencrypted RSA private key."; exit 1; }
+          actual_fingerprint="$(openssl rsa -pubout -outform DER -in oci_key.pem 2>/dev/null | openssl md5 -c | sed 's/^.*= //; s/ //g' | tr '[:upper:]' '[:lower:]')"
+          expected_fingerprint="$(printf '%s' "$TF_VAR_fingerprint" | tr -d '[:space:]' | tr '[:upper:]' '[:lower:]')"
+          test "$actual_fingerprint" = "$expected_fingerprint" || { echo "::error::OCI_FINGERPRINT does not match OCI_KEY_FILE. Update the GitHub secrets using the matching API signing key."; exit 1; }
       - uses: hashicorp/setup-terraform@v3
         with:
           terraform_version: 1.14.7
