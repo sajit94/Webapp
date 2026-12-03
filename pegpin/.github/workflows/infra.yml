@@ -9,6 +9,7 @@ on:
       - main
     paths:
       - "pegpin/infra/**"
+  workflow_dispatch:
 
 concurrency:
   group: pegpin-infra-${{ github.ref }}
@@ -64,7 +65,7 @@ jobs:
 
   apply:
     needs: plan
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main'
     environment: personal-oci
     runs-on: ubuntu-latest
     defaults:
