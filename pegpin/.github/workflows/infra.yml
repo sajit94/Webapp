@@ -56,6 +56,12 @@ jobs:
           actual_fingerprint="$(openssl rsa -pubout -outform DER -in oci_key.pem 2>/dev/null | openssl md5 -c | sed 's/^.*= //; s/ //g' | tr '[:upper:]' '[:lower:]')"
           expected_fingerprint="$(printf '%s' "$TF_VAR_fingerprint" | tr -d '[:space:]' | tr '[:upper:]' '[:lower:]')"
           test "$actual_fingerprint" = "$expected_fingerprint" || { echo "::error::OCI_FINGERPRINT does not match OCI_KEY_FILE. Update the GitHub secrets using the matching API signing key."; exit 1; }
+          for name in TF_VAR_tenancy_ocid TF_VAR_user_ocid TF_VAR_compartment_ocid; do
+            value="$(printenv "$name" | tr -d '[:space:]')"
+            test -n "$value" || { echo "::error::$name is empty."; exit 1; }
+            printf '%s=%s\n' "$name" "$value" >> "$GITHUB_ENV"
+          done
+          printf 'TF_VAR_fingerprint=%s\n' "$expected_fingerprint" >> "$GITHUB_ENV"
       - uses: hashicorp/setup-terraform@v3
         with:
           terraform_version: 1.14.7
@@ -105,6 +111,12 @@ jobs:
           actual_fingerprint="$(openssl rsa -pubout -outform DER -in oci_key.pem 2>/dev/null | openssl md5 -c | sed 's/^.*= //; s/ //g' | tr '[:upper:]' '[:lower:]')"
           expected_fingerprint="$(printf '%s' "$TF_VAR_fingerprint" | tr -d '[:space:]' | tr '[:upper:]' '[:lower:]')"
           test "$actual_fingerprint" = "$expected_fingerprint" || { echo "::error::OCI_FINGERPRINT does not match OCI_KEY_FILE. Update the GitHub secrets using the matching API signing key."; exit 1; }
+          for name in TF_VAR_tenancy_ocid TF_VAR_user_ocid TF_VAR_compartment_ocid; do
+            value="$(printenv "$name" | tr -d '[:space:]')"
+            test -n "$value" || { echo "::error::$name is empty."; exit 1; }
+            printf '%s=%s\n' "$name" "$value" >> "$GITHUB_ENV"
+          done
+          printf 'TF_VAR_fingerprint=%s\n' "$expected_fingerprint" >> "$GITHUB_ENV"
       - uses: hashicorp/setup-terraform@v3
         with:
           terraform_version: 1.14.7
