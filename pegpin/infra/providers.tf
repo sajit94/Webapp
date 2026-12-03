@@ -7,7 +7,7 @@ terraform {
   }
 
   backend "s3" {
-    bucket                      = "pegpin-terraform-state"
+    bucket                      = "PegPin"
     key                         = "pegpin/terraform.tfstate"
     region                      = "us-sanjose-1"
     use_path_style              = true

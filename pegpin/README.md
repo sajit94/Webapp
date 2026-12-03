@@ -16,7 +16,7 @@ HTTPS on port 443 needs a certificate, which is not included here.
 
 ## Remote state bootstrap
 
-Before the first run, create a private Object Storage bucket named `pegpin-terraform-state` in `us-sanjose-1` and enable versioning. The Terraform S3 backend cannot create its own bucket. This same bucket can hold app objects: state is stored at `pegpin/terraform.tfstate`; keep app objects under a separate prefix such as `assets/`. The bucket-creation module is not instantiated, so Terraform will not create another bucket. Create an OCI Customer Secret Key for the workflow identity with access to the bucket, and configure:
+Use the existing private Object Storage bucket named `PegPin` in `us-sanjose-1` and enable versioning. The Terraform S3 backend cannot create its own bucket. This same bucket can hold app objects: state is stored at `pegpin/terraform.tfstate`; keep app objects under a separate prefix such as `assets/`. The bucket-creation module is not instantiated, so Terraform will not create another bucket. Create an OCI Customer Secret Key for the workflow identity with access to the bucket, and configure:
 
 - GitHub environment variable or secret `OCI_OBJECT_STORAGE_NAMESPACE`
 - GitHub secrets `OCI_S3_ACCESS_KEY` and `OCI_S3_SECRET_KEY`

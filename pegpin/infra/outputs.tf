@@ -7,7 +7,7 @@ output "vm_private_ip" {
 }
 
 output "bucket_name" {
-  value = "pegpin-terraform-state"
+  value = "PegPin"
 }
 
 output "atp_name" {
