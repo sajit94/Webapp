@@ -1,6 +1,6 @@
 name: OCI Infrastructure
 
-# Update OCI_KEY_FILE and OCI_FINGERPRINT together when rotating API keys.
+# Update OCI_KEY_FILE and OCI_FINGERPRINT together in personal-oci; rerun from main.
 on:
   pull_request:
     paths:
