@@ -16,6 +16,7 @@ resource "oci_core_instance" "this" {
   compartment_id      = var.compartment_id
   availability_domain = data.oci_identity_availability_domains.ads.availability_domains[0].name
   display_name        = "${var.project}-vm-${count.index + 1}"
+  fault_domain        = "FAULT-DOMAIN-3"
   shape               = "VM.Standard.E2.1.Micro"
 
   create_vnic_details {
