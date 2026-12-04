@@ -9,4 +9,9 @@ resource "oci_database_autonomous_database" "this" {
   compute_count           = 2
   data_storage_size_in_gb = 20
   admin_password          = var.db_admin_password
+
+  # OCI rejects ECPU updates for an existing Always Free database.
+  lifecycle {
+    ignore_changes = [compute_count]
+  }
 }
