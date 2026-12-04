@@ -6,7 +6,7 @@ resource "oci_database_autonomous_database" "this" {
   db_workload             = "OLTP"
   license_model           = "LICENSE_INCLUDED"
   compute_model           = "ECPU"
-  compute_count           = 1
+  compute_count           = 2
   data_storage_size_in_gb = 20
   admin_password          = var.db_admin_password
 }
