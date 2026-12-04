@@ -12,14 +12,16 @@ data "oci_core_images" "oracle_linux_9" {
 }
 
 resource "oci_core_instance" "this" {
+  count               = var.instance_count
   compartment_id      = var.compartment_id
   availability_domain = data.oci_identity_availability_domains.ads.availability_domains[0].name
-  display_name        = "${var.project}-vm"
+  display_name        = "${var.project}-vm-${count.index + 1}"
+  fault_domain        = "FAULT-DOMAIN-${count.index % 3 + 1}"
   shape               = "VM.Standard.E2.1.Micro"
 
   create_vnic_details {
     subnet_id        = var.subnet_id
-    assign_public_ip = false
+    assign_public_ip = true
   }
 
   source_details {
@@ -33,7 +35,7 @@ resource "oci_core_instance" "this" {
     #cloud-config
     runcmd:
       - dnf install -y nginx iptables-services
-      - printf 'PegPin is up\n' > /usr/share/nginx/html/index.html
+      - printf 'PegPin is up on %s\n' "$(hostname)" > /usr/share/nginx/html/index.html
       - systemctl enable --now nginx
       - systemctl enable --now iptables
       - iptables -I INPUT -p tcp --dport 80 -j ACCEPT

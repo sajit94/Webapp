@@ -12,12 +12,6 @@ resource "oci_core_internet_gateway" "this" {
   enabled        = true
 }
 
-resource "oci_core_nat_gateway" "this" {
-  compartment_id = var.compartment_id
-  vcn_id         = oci_core_vcn.this.id
-  display_name   = "${var.project}-nat"
-}
-
 resource "oci_core_route_table" "public" {
   compartment_id = var.compartment_id
   vcn_id         = oci_core_vcn.this.id
@@ -34,12 +28,6 @@ resource "oci_core_route_table" "private" {
   compartment_id = var.compartment_id
   vcn_id         = oci_core_vcn.this.id
   display_name   = "${var.project}-private-route-table"
-
-  route_rules {
-    destination       = "0.0.0.0/0"
-    destination_type  = "CIDR_BLOCK"
-    network_entity_id = oci_core_nat_gateway.this.id
-  }
 }
 
 resource "oci_core_security_list" "public" {

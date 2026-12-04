@@ -24,9 +24,10 @@ resource "oci_load_balancer_backend_set" "web" {
 }
 
 resource "oci_load_balancer_backend" "vm" {
+  count            = length(var.backend_ips)
   load_balancer_id = oci_load_balancer_load_balancer.this.id
   backendset_name  = oci_load_balancer_backend_set.web.name
-  ip_address       = var.backend_ip
+  ip_address       = var.backend_ips[count.index]
   port             = 80
 }
 

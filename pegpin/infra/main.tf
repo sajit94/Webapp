@@ -12,8 +12,9 @@ module "compute" {
   compartment_id = var.compartment_ocid
   tenancy_ocid   = var.tenancy_ocid
   project        = var.project
-  subnet_id      = module.network.private_subnet_id
+  subnet_id      = module.network.public_subnet_id
   ssh_public_key = var.ssh_public_key
+  instance_count = 2
 }
 
 module "loadbalancer" {
@@ -22,7 +23,7 @@ module "loadbalancer" {
   compartment_id = var.compartment_ocid
   project        = var.project
   subnet_id      = module.network.public_subnet_id
-  backend_ip     = module.compute.private_ip
+  backend_ips    = module.compute.private_ips
 }
 
 module "atp" {

@@ -159,3 +159,52 @@ jobs:
       - run: terraform init -upgrade -input=false
       - run: terraform plan -input=false -out=tfplan
       - run: terraform apply -input=false tfplan
+
+  deploy:
+    needs: apply
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    environment: personal-oci
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: pegpin/infra
+    env:
+      OCI_KEY_FILE: ${{ secrets.OCI_KEY_FILE }}
+      OCI_OBJECT_STORAGE_NAMESPACE: ${{ vars.OCI_OBJECT_STORAGE_NAMESPACE || secrets.OCI_OBJECT_STORAGE_NAMESPACE }}
+      AWS_ACCESS_KEY_ID: ${{ secrets.OCI_S3_ACCESS_KEY }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.OCI_S3_SECRET_KEY }}
+      AWS_ENDPOINT_URL_S3: https://${{ vars.OCI_OBJECT_STORAGE_NAMESPACE || secrets.OCI_OBJECT_STORAGE_NAMESPACE }}.compat.objectstorage.us-sanjose-1.oci.customer-oci.com
+      VM_SSH_PRIVATE_KEY: ${{ secrets.VM_SSH_PRIVATE_KEY }}
+      VM_SSH_PUBLIC_KEY: ${{ secrets.VM_SSH_PUBLIC_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure SSH key
+        run: |
+          mkdir -p ~/.ssh
+          printf '%s\n' "$VM_SSH_PRIVATE_KEY" > ~/.ssh/vm_key
+          chmod 600 ~/.ssh/vm_key
+          printf '%s\n' "$VM_SSH_PUBLIC_KEY" > ~/.ssh/vm_key.pub
+      - name: Verify SSH key pair
+        run: |
+          private_public="$(ssh-keygen -y -f ~/.ssh/vm_key | awk '{print $1 " " $2}')"
+          provided_public="$(awk 'NF >= 2 {print $1 " " $2; exit}' ~/.ssh/vm_key.pub)"
+          if [ -z "$provided_public" ] || [ "$private_public" != "$provided_public" ]; then
+            echo "::error::VM_SSH_PRIVATE_KEY does not match VM_SSH_PUBLIC_KEY."
+            exit 1
+          fi
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.14.7
+      - run: terraform init -input=false
+      - name: Restart nginx on VMs
+        run: |
+          public_ips="$(terraform output -json public_ips | jq -r '.[]')"
+          if [ -z "$public_ips" ]; then
+            echo "::error::Terraform output public_ips is empty."
+            exit 1
+          fi
+          while IFS= read -r ip; do
+            [ -n "$ip" ] || continue
+            ssh-keyscan -H "$ip" >> ~/.ssh/known_hosts
+            ssh -i ~/.ssh/vm_key "opc@$ip" 'sudo systemctl restart nginx && curl -s localhost'
+          done <<< "$public_ips"

@@ -19,6 +19,6 @@ variable "subnet_id" {
   type = string
 }
 
-variable "backend_ip" {
-  type = string
+variable "backend_ips" {
+  type = list(string)
 }

@@ -26,3 +26,8 @@ variable "subnet_id" {
 variable "ssh_public_key" {
   type = string
 }
+
+variable "instance_count" {
+  type    = number
+  default = 2
+}
